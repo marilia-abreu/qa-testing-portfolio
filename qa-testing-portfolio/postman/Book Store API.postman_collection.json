@@ -1,0 +1,495 @@
+{
+	"info": {
+		"_postman_id": "40600316-e209-4a9c-9ae1-b2b3125b2bff",
+		"name": "Book Store API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "20267999"
+	},
+	"item": [
+		{
+			"name": "Account",
+			"item": [
+				{
+					"name": "Create User",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Generate a random username\r",
+									"const randomUser = `user_${Math.floor(Math.random() * 10000)}`;\r",
+									"\r",
+									"// Set the random username as an environment variable\r",
+									"pm.environment.set(\"defaultUser\", randomUser);\r",
+									"\r",
+									"// Set the password \r",
+									"pm.environment.set(\"defaultPassword\", \"@Testing123\");\r",
+									"\r",
+									"// Log the generated username for debugging\r",
+									"console.log(\"Generated username:\", randomUser);"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Save the created user in an environment variable\r",
+									"const createdUser = pm.environment.get(\"defaultUser\"); \r",
+									"pm.environment.set(\"createdUser\", createdUser);\r",
+									"\r",
+									"// Log the saved user for debugging\r",
+									"console.log(\"Saved created user:\", createdUser);\r",
+									"\r",
+									"// Parse the response body\r",
+									"const response = pm.response.json();\r",
+									"\r",
+									"// Extract the userId from the response (adjust the key based on your API's response structure)\r",
+									"const userID = response.userID || response.createdUser?.userID; \r",
+									"\r",
+									"// Save the userId in an environment variable\r",
+									"pm.environment.set(\"userID\", userID);\r",
+									"\r",
+									"// Log the saved userId for debugging\r",
+									"console.log(\"Saved userID:\", userID);\r",
+									"\r",
+									"// TESTS\r",
+									"\r",
+									"// Test: Status code is 201 (Created)\r",
+									"pm.test(\"Status code is 201\", function () {\r",
+									"    pm.response.to.have.status(201);\r",
+									"});\r",
+									"\r",
+									"// Test: Response contains userID\r",
+									"pm.test(\"Response contains userID\", function () {\r",
+									"    pm.expect(response).to.have.property(\"userID\");\r",
+									"});\r",
+									"\r",
+									"// Test: Response contains correct userName\r",
+									"pm.test(\"Response contains correct username\", function () {\r",
+									"    pm.expect(response.username).to.eql(createdUser);\r",
+									"});\r",
+									"\r",
+									"// Test: Response time is less than 3 seconds\r",
+									"pm.test(\"Response time is less than 3 seconds\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(3000);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"userName\": \"{{defaultUser}}\",\r\n  \"password\": \"{{defaultPassword}}\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{urlBase}}/Account/v1/User",
+							"host": [
+								"{{urlBase}}"
+							],
+							"path": [
+								"Account",
+								"v1",
+								"User"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Generate Access Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Assuming the token is in the response body as `token`\r",
+									"const response = pm.response.json();\r",
+									"const token = response.token; // Adjust this based on your API's response structure\r",
+									"\r",
+									"// Save the token in an environment variable\r",
+									"pm.environment.set(\"authToken\", token);\r",
+									"\r",
+									"// Log the token for debugging\r",
+									"console.log(\"Saved token:\", token);\r",
+									"\r",
+									"// TESTS\r",
+									"\r",
+									"// Test: Status code is 200 (OK)\r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"// Test: Response contains userID\r",
+									"pm.test(\"Response contains token\", function () {\r",
+									"    pm.expect(response).to.have.property(\"token\");\r",
+									"});\r",
+									"\r",
+									"// Test: Response time is less than 3 seconds\r",
+									"pm.test(\"Response time is less than 3 seconds\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(3000);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"userName\": \"{{createdUser}}\",\r\n  \"password\": \"{{defaultPassword}}\"\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{urlBase}}/Account/v1/GenerateToken",
+							"host": [
+								"{{urlBase}}"
+							],
+							"path": [
+								"Account",
+								"v1",
+								"GenerateToken"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Authorized",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TESTS\r",
+									"\r",
+									"// Test: Status code is 200 (OK)\r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"// Test: Response time is less than 3 seconds\r",
+									"pm.test(\"Response time is less than 3 seconds\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(3000);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"userName\": \"{{createdUser}}\",\r\n  \"password\": \"{{defaultPassword}}\"\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{urlBase}}/Account/v1/Authorized",
+							"host": [
+								"{{urlBase}}"
+							],
+							"path": [
+								"Account",
+								"v1",
+								"Authorized"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "User Detail",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// TESTS\r",
+									"\r",
+									"// Parse the response body\r",
+									"const response = pm.response.json();\r",
+									"\r",
+									"// Test: Status code is 200 (OK)\r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"// Test: Response contains userId\r",
+									"pm.test(\"Response contains userId\", function () {\r",
+									"    pm.expect(response).to.have.property(\"userId\");\r",
+									"    pm.expect(response.userId).to.be.a(\"string\");\r",
+									"});\r",
+									"\r",
+									"// Test: Response contains username\r",
+									"\r",
+									"// Get the createdUser value from the environment\r",
+									"const createdUser = pm.environment.get(\"createdUser\");\r",
+									"\r",
+									"// Test: Response contains the correct username\r",
+									"pm.test(\"Response contains correct username\", function () {\r",
+									"    pm.expect(response.username).to.eql(createdUser); // Compare with the environment variable\r",
+									"});\r",
+									"\r",
+									"// Test: Response time is less than 2 seconds\r",
+									"pm.test(\"Response time is less than 2 seconds\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{authToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{urlBase}}/Account/v1/User/{{userID}}",
+							"host": [
+								"{{urlBase}}"
+							],
+							"path": [
+								"Account",
+								"v1",
+								"User",
+								"{{userID}}"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "BookStore",
+			"item": [
+				{
+					"name": "List Books",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Get the token from the environment\r",
+									"const token = pm.environment.get(\"authToken\");\r",
+									"\r",
+									"// Add the token to the Authorization header\r",
+									"pm.request.headers.add({\r",
+									"    key: \"Authorization\",\r",
+									"    value: `Bearer ${token}`\r",
+									"});\r",
+									"\r",
+									"// Log the token for debugging\r",
+									"console.log(\"Using token:\", token);"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Parse the response body\r",
+									"const response = pm.response.json();\r",
+									"\r",
+									"// Test: Status code is 200 (OK)\r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"// Test: Response contains books array\r",
+									"pm.test(\"Response contains books array\", function () {\r",
+									"    pm.expect(response).to.have.property(\"books\");\r",
+									"    pm.expect(response.books).to.be.an(\"array\");\r",
+									"});\r",
+									"\r",
+									"// If books array is not empty, test each book's properties\r",
+									"if (response.books.length > 0) {\r",
+									"    pm.test(\"Each book has required properties\", function () {\r",
+									"        response.books.forEach((book) => {\r",
+									"            pm.expect(book).to.have.property(\"isbn\");\r",
+									"            pm.expect(book).to.have.property(\"title\");\r",
+									"            pm.expect(book).to.have.property(\"author\");\r",
+									"            pm.expect(book).to.have.property(\"publish_date\");\r",
+									"            pm.expect(book).to.have.property(\"publisher\");\r",
+									"            pm.expect(book).to.have.property(\"pages\");\r",
+									"            pm.expect(book).to.have.property(\"description\");\r",
+									"            pm.expect(book).to.have.property(\"website\");\r",
+									"        });\r",
+									"    });\r",
+									"} else {\r",
+									"    console.log(\"Books array is empty, skipping property tests.\");\r",
+									"}\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"userName\": \"{{createdUser}}\",\r\n  \"password\": \"{{defaultPassword}}\"\r\n}"
+						},
+						"url": {
+							"raw": "{{urlBase}}/BookStore/v1/Books",
+							"host": [
+								"{{urlBase}}"
+							],
+							"path": [
+								"BookStore",
+								"v1",
+								"Books"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Book Books",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"// Get the token from the environment\r",
+									"const token = pm.environment.get(\"authToken\");\r",
+									"\r",
+									"// Add the token to the Authorization header\r",
+									"pm.request.headers.add({\r",
+									"    key: \"Authorization\",\r",
+									"    value: `Bearer ${token}`\r",
+									"});\r",
+									"\r",
+									"// Log the token for debugging\r",
+									"console.log(\"Using token:\", token);"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"// Parse the response body\r",
+									"const response = pm.response.json();\r",
+									"\r",
+									"// Test: Status code is 201 (Created)\r",
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(201);\r",
+									"});\r",
+									"\r",
+									"// Test: Response contains books array\r",
+									"pm.test(\"Response contains books array\", function () {\r",
+									"    pm.expect(response).to.have.property(\"books\");\r",
+									"    pm.expect(response.books).to.be.an(\"array\");\r",
+									"});\r",
+									"\r",
+									"// Test: Books array contains the correct number of books\r",
+									"pm.test(\"Books array contains the correct number of books\", function () {\r",
+									"    pm.expect(response.books.length).to.eql(2); // Expecting 2 books to be booked\r",
+									"});\r",
+									"\r",
+									"// Test: Each book has the correct ISBN\r",
+									"pm.test(\"Each book has the correct ISBN\", function () {\r",
+									"    // Retrieve ISBNs from environment variables\r",
+									"    const isbn1 = pm.environment.get(\"isbn1\");\r",
+									"    const isbn2 = pm.environment.get(\"isbn2\");\r",
+									"\r",
+									"    // Create an array of expected ISBNs\r",
+									"    const expectedIsbns = [isbn1, isbn2];\r",
+									"\r",
+									"    // Validate each book's ISBN\r",
+									"    response.books.forEach((book, index) => {\r",
+									"        pm.expect(book).to.have.property(\"isbn\");\r",
+									"        pm.expect(book.isbn).to.eql(expectedIsbns[index]);\r",
+									"    });\r",
+									"});\r",
+									"\r",
+									"// Test: Response time is less than 2 seconds\r",
+									"pm.test(\"Response time is less than 2 seconds\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"userId\": \"{{userID}}\",\r\n  \"collectionOfIsbns\": [\r\n    {\r\n      \"isbn\": \"{{isbn1}}\"\r\n    },\r\n    {\r\n      \"isbn\": \"{{isbn2}}\"\r\n    }\r\n  ]\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{urlBase}}/BookStore/v1/Books",
+							"host": [
+								"{{urlBase}}"
+							],
+							"path": [
+								"BookStore",
+								"v1",
+								"Books"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
